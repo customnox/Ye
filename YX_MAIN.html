@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090c">
+<title>YX Mobile — UI Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#09090c;--panel:#121218;--panel2:#191922;--line:#292933;--muted:#9292a1;--text:#f4f4f7;--accent:#e8e8ed;--green:#80e0ae}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#252530 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.shell{width:min(100%,760px);margin:0 auto;padding:18px 14px 34px}.top{display:flex;align-items:center;gap:12px;padding:8px 2px 18px}.mark{width:44px;height:44px;border:1px solid #44444f;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#22222b,#0d0d12);font-size:20px;font-weight:850;letter-spacing:-2px}.brand{font-size:19px;font-weight:800;letter-spacing:1.8px}.sub{color:var(--muted);font-size:11px;margin-top:1px}.spacer{flex:1}.status{border:1px solid #28543d;color:var(--green);background:#102018;border-radius:99px;padding:5px 9px;font-size:10px;font-weight:750;letter-spacing:.7px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:0 0 14px}.tab{border:1px solid var(--line);background:#111117;color:#aaaab5;border-radius:10px;padding:9px 13px;font-weight:650;white-space:nowrap}.tab.active{background:#e8e8ed;color:#111116;border-color:#e8e8ed}
+.card{background:linear-gradient(160deg,#17171f,#111116);border:1px solid var(--line);border-radius:16px;margin:0 0 12px;overflow:hidden}.cardhead{display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid var(--line)}.heading{font-weight:750}.hint{font-size:11px;color:var(--muted)}.editor{display:grid;grid-template-columns:34px 1fr;min-height:230px;background:#0d0d12;padding:14px 12px 14px 8px;font:12px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace}.nums{color:#555561;text-align:right;padding-right:10px;user-select:none;white-space:pre}.code{color:#d9d9e2;white-space:pre;overflow:auto;outline:none;min-height:190px}.comment{color:#81818f}.kw{color:#c4a4ff}.str{color:#9ed7b1}.fn{color:#e9cf8c}
+.actions{display:flex;gap:8px;padding:12px;flex-wrap:wrap}.btn{border:1px solid #393944;border-radius:10px;background:#22222b;color:#f4f4f7;padding:10px 13px;font-weight:700;cursor:pointer}.btn.primary{background:#ededf1;color:#111116;border-color:#ededf1}.btn:active{transform:scale(.98)}.btn:focus-visible,.tab:focus-visible{outline:2px solid white;outline-offset:2px}
+.console{padding:13px 15px;min-height:105px;background:#0d0d12;font:12px/1.7 ui-monospace,monospace}.log{color:#a7a7b3}.ok{color:var(--green)}.bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.tile{background:#14141b;border:1px solid var(--line);border-radius:13px;padding:13px}.tile b{display:block;font-size:12px;margin:7px 0 2px}.tile span{color:var(--muted);font-size:10px}.ico{font-size:17px;color:#dddde5}.footer{text-align:center;color:#696975;font-size:10px;padding:20px 0 4px;letter-spacing:.6px}
+@media(min-width:600px){.shell{padding-top:28px}.editor{min-height:270px}.code{min-height:230px}}
+#keyInput:focus{border-color:#777783!important}button:disabled{opacity:.55;cursor:not-allowed}
+
+.code{display:block;width:100%;min-height:250px;resize:vertical;box-sizing:border-box;background:transparent;color:inherit;border:0;outline:0;font:inherit;line-height:inherit;white-space:pre;overflow:auto;tab-size:2}
+.provider[aria-pressed="true"]{border-color:var(--accent,#16d9e8);color:var(--accent,#16d9e8)}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div class="mark">YX</div>
+    <div><div class="brand">YX MOBILE</div><div class="sub">SCRIPT WORKSPACE · UI CONCEPT</div></div>
+    <div class="spacer"></div><div class="status">● YX MOBILE</div>
+  </header>
+  <nav class="tabs" aria-label="Main navigation">
+    <button class="tab active" data-tab="key">Key</button>
+    <button class="tab" data-tab="editor">Editor</button>
+    <button class="tab" data-tab="scripts">Scripts</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+  <section class="card" id="keyPanel">
+    <div class="cardhead">
+      <div><div class="heading">YX Access Key</div><div class="hint">Native access system</div></div>
+      <div class="hint" id="keyState">CHECKING</div>
+    </div>
+    <div style="padding:15px">
+      <div class="hint" id="keyStatus" role="status">Checking saved key…</div>
+      <div class="hint" id="keyExpiry" style="margin-top:5px">No active session</div>
+      <div style="height:14px"></div>
+      <label for="keyInput" class="hint" style="display:block;margin-bottom:7px">ACCESS KEY</label>
+      <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your key"
+        style="box-sizing:border-box;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d0d12;color:var(--text);font:13px ui-monospace,monospace">
+      <div class="actions" style="padding:12px 0">
+        <button class="btn primary" id="verifyKeyBtn">Verify key</button>
+        <button class="btn" id="pasteKeyBtn">Paste</button>
+        <button class="btn" id="recheckKeyBtn">Recheck</button>
+        <button class="btn" id="forgetKeyBtn">Forget key</button>
+      </div>
+      <div class="hint" style="margin:5px 0 8px">KEY PROVIDER</div>
+      <div class="actions">
+        <button class="btn provider active" data-key-provider="lootlabs">LootLabs</button>
+        <button class="btn provider" data-key-provider="linkvertise">Linkvertise</button>
+        <button class="btn primary" id="getKeyBtn">Get key</button>
+      </div>
+      <div class="hint" id="keyFlowInfo" style="margin-top:9px"></div>
+      <div class="hint" id="keyMessage" role="status" style="margin-top:10px">Connecting to the native key service…</div>
+    </div>
+  </section>
+  <section class="card" id="workspace">
+    <div class="cardhead"><div><div class="heading" id="sectionTitle">Script Editor</div><div class="hint" id="sectionHint">Write and manage your Luau scripts</div></div><div class="hint">LUAU · UTF-8</div></div>
+    <div class="editor" id="editorPanel">
+      <div class="nums">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8</div>
+      <textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">-- Welcome to YX Mobile
+local app = "YX"
+
+local function hello()
+  print("Hello, YX!")
+end
+
+hello()</textarea>
+    </div>
+    <div class="actions" id="editorActions">
+      <button class="btn primary" id="runBtn">▶ Run demo</button>
+      <button class="btn" id="clearBtn">Clear</button>
+      <button class="btn" id="saveBtn">Save text</button>
+    </div>
+  </section>
+
+
+
+  <section class="card">
+    <div class="cardhead"><div class="heading">Output console</div><div class="hint" id="consoleState">IDLE</div></div>
+    <div class="console" id="console"><div class="log">YX workspace loaded.</div><div class="log">This is a UI preview; no Luau runtime is connected.</div></div>
+  </section>
+  <section class="bottom">
+    <div class="tile"><div class="ico">⌘</div><b>Editor</b><span>Script workspace</span></div>
+    <div class="tile"><div class="ico">▤</div><b>Library</b><span>Saved text files</span></div>
+    <div class="tile"><div class="ico">⚙</div><b>Settings</b><span>App preferences</span></div>
+  </section>
+  <div class="footer">YX · BUILT BEYOND THE ORDINARY</div>
+</main>
+<script>
+const code=document.getElementById('code'), output=document.getElementById('console'), state=document.getElementById('consoleState');
+document.getElementById('runBtn').addEventListener('click',()=>{output.innerHTML='<div class="ok">● Demo action received.</div><div class="log">The interface is responding. A Luau runtime is not connected in this preview.</div>';state.textContent='PREVIEW';});
+document.getElementById('clearBtn').addEventListener('click',()=>{code.textContent='';output.innerHTML='<div class="log">Editor cleared.</div>';state.textContent='IDLE';});
+document.getElementById('saveBtn').addEventListener('click',()=>{const blob=new Blob([code.innerText],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='yx-script.txt';a.click();URL.revokeObjectURL(a.href);output.innerHTML='<div class="ok">Text export started.</div>';state.textContent='EXPORTED';});
+
+
+
+
+// YX native bridge: only safe editor, file, clipboard and key methods are exposed here.
+let requestId = 0;
+const pending = new Map();
+
+function O(method, args = {}) {
+  const allowed = new Set([
+    "copy", "shell_clipboard", "shell_import",
+    "key_status", "key_providers", "key_get",
+    "key_verify", "key_paste", "key_forget", "openUrl"
+  ]);
+  if (!allowed.has(method)) return Promise.reject(new Error("Unsupported native action: " + method));
+  if (!window.Z4Native || typeof window.Z4Native.request !== "function") {
+    return Promise.reject(new Error("Native bridge is not available. Open YX inside the Android app."));
+  }
+  return new Promise((resolve, reject) => {
+    const id = String(++requestId);
+    pending.set(id, {resolve, reject});
+    try {
+      window.Z4Native.request(id, method, JSON.stringify(args));
+    } catch (error) {
+      pending.delete(id);
+      reject(error);
+    }
+  });
+}
+window.z4Resolve = (id, ok, payload) => {
+  const item = pending.get(String(id));
+  if (!item) return;
+  pending.delete(String(id));
+  ok ? item.resolve(payload) : item.reject(new Error(String(payload)));
+};
+
+const f = document.getElementById("code");
+let p = [{source: f.value}];
+let m = 0;
+
+function syncEditorState() {
+  p[m].source = f.value;
+  updateLineNumbers();
+}
+function updateLineNumbers() {
+  const count = Math.max(1, f.value.split("\n").length);
+  document.querySelector(".nums").textContent =
+    Array.from({length: count}, (_, i) => String(i + 1)).join("\n");
+}
+function Pe() { syncEditorState(); }
+function E() { syncEditorState(); }
+
+async function je(value) {
+  await O("copy", {source: String(value || "")});
+  J("copied");
+}
+function J(message) {
+  logMessage(String(message || ""));
+}
+async function xe() {
+  // Native import/export bridge can be extended independently; this is a local text export.
+  const blob = new Blob([f.value], {type: "text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "yx-script.lua";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  logMessage("Saved script file.");
+}
+function logMessage(message) {
+  const line = document.createElement("div");
+  line.className = "log";
+  line.textContent = message;
+  output.appendChild(line);
+  state.textContent = "READY";
+}
+
+// The toolbar handler is kept in the same structure as the version you approved.
+async function handleToolbarAction(action) {
+  action = String(action || "").charAt(0).toUpperCase()
+        + String(action || "").slice(1);
+
+  if (action === "Clear") {
+    f.value = "";
+    p[m].source = "";
+    Pe();
+    E();
+  } else if (action === "Copy") {
+    await je(f.value);
+  } else if (action === "Paste") {
+    const value = await O("shell_clipboard", {});
+    if (value) {
+      f.setRangeText(value, f.selectionStart, f.selectionEnd, "end");
+      E();
+      f.focus();
+    } else {
+      J("clipboard is empty");
+    }
+  } else if (action === "Open") {
+    const result = await O("shell_import", {});
+    if (typeof result === "string" && result) {
+      // Some native builds return imported text directly; others handle the editor themselves.
+      if (result.includes("\n") || result.includes("print") || result.includes("local ")) {
+        f.value = result;
+        E();
+      }
+    }
+  } else if (action === "Save") {
+    xe();
+  }
+}
+
+document.getElementById("clearBtn").addEventListener("click", () => handleToolbarAction("Clear").catch(e => J(e.message)));
+document.getElementById("saveBtn").addEventListener("click", () => handleToolbarAction("Save").catch(e => J(e.message)));
+const toolbar = document.getElementById("editorActions");
+for (const name of ["Open", "Copy", "Paste"]) {
+  const button = document.createElement("button");
+  button.className = "btn";
+  button.textContent = name;
+  button.addEventListener("click", () => handleToolbarAction(name).catch(e => J(e.message)));
+  toolbar.appendChild(button);
+}
+f.addEventListener("input", syncEditorState);
+updateLineNumbers();
+
+// Native key system, adapted from the original Z4 shell.
+let keyState = {valid: false, saved: false};
+let keyProviders = [];
+let keySelectedProvider = "lootlabs";
+let keyBusy = false;
+let keyProvidersState = "loading";
+
+const keyInput = document.getElementById("keyInput");
+const keyMessage = message => { document.getElementById("keyMessage").textContent = String(message || ""); };
+function paintKeyStatus(result = {}) {
+  keyState = result || {valid: false, saved: false};
+  document.getElementById("keyState").textContent =
+    keyState.valid ? "VALID" : keyState.saved ? "SAVED · VERIFY" : "NO ACTIVE KEY";
+  document.getElementById("keyStatus").textContent =
+    keyState.valid ? "YX key is active." : keyState.saved ? "A saved key was found. Recheck it to activate." : "No active key.";
+  document.getElementById("keyExpiry").textContent =
+    keyState.valid && keyState.expiresAt
+      ? "Expires " + new Date(keyState.expiresAt * 1000).toLocaleString()
+      : keyState.saved ? "Saved key available" : "No active session";
+  document.getElementById("forgetKeyBtn").hidden = !keyState.saved;
+  document.getElementById("recheckKeyBtn").hidden = !keyState.saved;
+}
+async function refreshKey() {
+  try {
+    paintKeyStatus(await O("key_status", {}));
+  } catch (error) {
+    document.getElementById("keyState").textContent = "BRIDGE ERROR";
+    keyMessage(error.message);
+  }
+}
+async function loadKeyProviders() {
+  try {
+    const config = await O("key_providers", {});
+    keyProviders = Array.isArray(config.providers) ? config.providers : [];
+    keyProvidersState = "loaded";
+    if (!keyProviders.some(p => p.id === keySelectedProvider && p.available)) {
+      keySelectedProvider = keyProviders.find(p => p.available)?.id || "lootlabs";
+    }
+    document.getElementById("keyFlowInfo").textContent =
+      config.keyLifetimeSeconds ? Math.round(config.keyLifetimeSeconds / 3600) + "-hour access" : "";
+    keyMessage("Key providers loaded.");
+  } catch (error) {
+    keyProvidersState = "error";
+    keyMessage(error.message);
+  }
+  paintKeyProviders();
+}
+function paintKeyProviders() {
+  document.querySelectorAll("[data-key-provider]").forEach(button => {
+    const provider = keyProviders.find(p => p.id === button.dataset.keyProvider);
+    button.disabled = keyBusy || !provider?.available;
+    button.setAttribute("aria-pressed", String(button.dataset.keyProvider === keySelectedProvider));
+    button.classList.toggle("active", button.dataset.keyProvider === keySelectedProvider);
+  });
+  document.getElementById("getKeyBtn").disabled =
+    keyBusy || (!keyProviders.some(p => p.id === keySelectedProvider && p.available) && keyProvidersState !== "error");
+}
+async function getKey() {
+  if (keyBusy) return;
+  keyBusy = true;
+  paintKeyProviders();
+  try {
+    await O("key_get", {provider: keySelectedProvider});
+    keyMessage("Key page opened in your browser.");
+  } catch (error) {
+    keyMessage(error.message);
+  } finally {
+    keyBusy = false;
+    paintKeyProviders();
+  }
+}
+async function verifyKey() {
+  if (keyBusy) return;
+  const value = keyInput.value.replace(/\s+/g, "").toUpperCase();
+  if (!/^Z4-[A-F0-9]{36}$/.test(value)) {
+    keyMessage(value ? "Key format is incomplete or invalid." : "Enter your key first.");
+    keyInput.focus();
+    return;
+  }
+  keyBusy = true;
+  try {
+    const result = await O("key_verify", {key: value});
+    keyInput.value = "";
+    paintKeyStatus(result);
+    keyMessage("Key verified.");
+  } catch (error) {
+    await refreshKey();
+    keyMessage(error.message);
+  } finally {
+    keyBusy = false;
+    paintKeyProviders();
+  }
+}
+document.getElementById("verifyKeyBtn").addEventListener("click", verifyKey);
+document.getElementById("getKeyBtn").addEventListener("click", getKey);
+document.querySelectorAll("[data-key-provider]").forEach(button => {
+  button.addEventListener("click", () => {
+    keySelectedProvider = button.dataset.keyProvider;
+    paintKeyProviders();
+  });
+});
+document.getElementById("pasteKeyBtn").addEventListener("click", async () => {
+  try {
+    keyInput.value = await O("key_paste", {});
+    keyMessage("Key pasted.");
+    keyInput.focus();
+  } catch (error) { keyMessage(error.message); }
+});
+document.getElementById("recheckKeyBtn").addEventListener("click", refreshKey);
+document.getElementById("forgetKeyBtn").addEventListener("click", async () => {
+  if (keyBusy) return;
+  keyBusy = true;
+  try {
+    await O("key_forget", {});
+    paintKeyStatus({valid: false, saved: false});
+    keyMessage("Saved key forgotten.");
+  } catch (error) { keyMessage(error.message); }
+  finally { keyBusy = false; paintKeyProviders(); }
+});
+
+const yxViews = {
+  editor: ["Script Editor", "Write and manage your Luau scripts"],
+  scripts: ["Script Library", "Your saved scripts will appear here"],
+  settings: ["Settings", "YX Mobile preferences and information"]
+};
+function showView(name) {
+  document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.tab === name));
+  const keyView = name === "key";
+  document.getElementById("keyPanel").style.display = keyView ? "block" : "none";
+  document.getElementById("workspace").style.display = keyView ? "none" : "block";
+  const consoleCard = document.querySelector(".card:has(#console)");
+  if (consoleCard) consoleCard.style.display = keyView ? "none" : "block";
+  document.querySelector(".bottom").style.display = keyView ? "none" : "grid";
+  if (!keyView) {
+    document.getElementById("sectionTitle").textContent = yxViews[name][0];
+    document.getElementById("sectionHint").textContent = yxViews[name][1];
+    const editor = name === "editor";
+    document.getElementById("editorPanel").style.display = editor ? "grid" : "none";
+    document.getElementById("editorActions").style.display = editor ? "flex" : "none";
+    output.innerHTML = '<div class="log">' +
+      (name === "scripts" ? "Script library view selected." :
+       name === "settings" ? "YX Mobile settings view selected." : "YX editor ready.") +
+      "</div>";
+  }
+}
+document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => showView(tab.dataset.tab)));
+showView("key");
+Promise.all([refreshKey(), loadKeyProviders()]);
+
+</script>
+</body>
+</html>
